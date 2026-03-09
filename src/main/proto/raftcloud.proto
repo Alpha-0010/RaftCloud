@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package raftcloud;
+
+option java_package = "raftcloud.rpc";
+option java_multiple_files = true;
+
+import "google/protobuf/empty.proto";
+
+message Block {
+  string hash = 1;
+  bytes data = 2;
+}
+
+message BlockHash {
+  string hash = 1;
+}
+
+message BlockHashes {
+  repeated string hashes = 1;
+}
+
+message Success {
+  bool flag = 1;
+}
+
+service BlockStore {
+
+  rpc GetBlock(BlockHash) returns (Block);
+
+  rpc PutBlock(Block) returns (Success);
+
+  rpc HasBlocks(BlockHashes) returns (BlockHashes);
+
+}
+
+message FileMetaData {
+
+  string filename = 1;
+
+  int32 version = 2;
+
+  repeated string blockHashList = 3;
+
+}
+
+message FileInfoMap {
+  map<string, FileMetaData> fileInfoMap = 1;
+}
+
+service MetadataStore {
+
+  rpc GetFileInfoMap(google.protobuf.Empty) returns (FileInfoMap);
+
+  rpc UpdateFile(FileMetaData) returns (FileMetaData);
+
+}
